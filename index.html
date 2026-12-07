@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3e6;font-family:'Jua','Noto Sans','Noto Sans Devanagari','Noto Sans SC',system-ui,sans-serif;color:#fff;touch-action:none;-webkit-text-size-adjust:100%}
 button,.slot,.ch,#dlg,#quest,.op{touch-action:manipulation}
-canvas#cv{position:fixed;inset:0;display:block}
+canvas#cv{position:fixed;inset:0;display:block;width:100%;height:100%}
 .ui{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
 .ui > *{pointer-events:auto}
 .panel{background:linear-gradient(180deg,var(--navy2),var(--navy));border:3px solid var(--gold);border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.08)}
@@ -2275,8 +2275,14 @@ function wantDpr(){const base=devicePixelRatio||1;let d=base;
   d=Math.max(1,Math.min(d,4));
   const px=innerWidth*innerHeight*d*d;if(px>14e6)d=Math.sqrt(14e6/(innerWidth*innerHeight));
   return d}
-function resize(){const dpr=wantDpr();VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr);DPR=cv.width/VW;cv.style.width=VW+'px';cv.style.height=VH+'px';ZOOM=(VW>VH&&VH<540)?clamp(VH/400,.7,1):clamp(Math.min(VW,VH*1.1)/400,.9,1.6)}
-addEventListener('resize',()=>{resize();placePause()});try{window.visualViewport&&visualViewport.addEventListener('resize',()=>{const d=wantDpr();if(Math.abs(d-DPR)>.05){resize();placePause()}})}catch(e){}document.body.classList.toggle('pc',matchMedia('(hover:hover) and (pointer:fine)').matches);addEventListener('orientationchange',()=>setTimeout(resize,250));document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize();
+let RO_DP=null;
+function resize(){let cw=innerWidth,ch=innerHeight;if(RO_DP&&RO_DP.cw>0&&RO_DP.ch>0){cw=RO_DP.cw;ch=RO_DP.ch}
+  const want=wantDpr(),base=devicePixelRatio||1;let W0,H0;
+  // 실제 화면 픽셀과 1:1로 맞춤 (안드로이드 소수점 배율에서 생기는 흐림 방지)
+  if(RO_DP&&want<=base*1.02&&Math.abs(RO_DP.w-cw*base)<2.5&&Math.abs(RO_DP.h-ch*base)<2.5){W0=RO_DP.w;H0=RO_DP.h}else{W0=Math.round(cw*want);H0=Math.round(ch*want)}
+  if(W0*H0>16e6){const f=Math.sqrt(16e6/(W0*H0));W0=Math.round(W0*f);H0=Math.round(H0*f)}
+  if(cv.width!==W0)cv.width=W0;if(cv.height!==H0)cv.height=H0;VW=cw;VH=ch;DPR=W0/cw;cv.style.width='100%';cv.style.height='100%';ZOOM=(VW>VH&&VH<540)?clamp(VH/400,.7,1):clamp(Math.min(VW,VH*1.1)/400,.9,1.6)}
+addEventListener('resize',()=>{resize();placePause()});try{const ro=new ResizeObserver(es=>{const e=es[es.length-1];const dp=e.devicePixelContentBoxSize&&e.devicePixelContentBoxSize[0],cb=e.contentBoxSize&&(e.contentBoxSize[0]||e.contentBoxSize);if(dp&&cb&&dp.inlineSize>0){const nw={w:dp.inlineSize,h:dp.blockSize,cw:cb.inlineSize,ch:cb.blockSize};if(!RO_DP||nw.w!==RO_DP.w||nw.h!==RO_DP.h||Math.abs(nw.cw-RO_DP.cw)>.01||Math.abs(nw.ch-RO_DP.ch)>.01){RO_DP=nw;resize();try{placePause()}catch(_){}}}});try{ro.observe(cv,{box:'device-pixel-content-box'})}catch(_){ro.observe(cv)}}catch(e){}try{window.visualViewport&&visualViewport.addEventListener('resize',()=>{const d=wantDpr();if(Math.abs(d-DPR)>.05){resize();placePause()}})}catch(e){}document.body.classList.toggle('pc',matchMedia('(hover:hover) and (pointer:fine)').matches);addEventListener('orientationchange',()=>setTimeout(resize,250));document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize();
 const iso=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
 function poly(c,pts,fill,stroke){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)c.lineTo(pts[k][0],pts[k][1]);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
 function diamond(i,j,fill,ins=0,stroke){const A=iso(i+ins,j+ins),B=iso(i+1-ins,j+ins),C=iso(i+1-ins,j+1-ins),D=iso(i+ins,j+1-ins);poly(ctx,[A,B,C,D],fill,stroke)}
@@ -2294,7 +2300,7 @@ function floorChunk(ci,cj,S){const k=ci+','+cj;let e=FCH[k];if(e&&e.S===S){e.u=+
   const o=document.createElement('canvas');o.width=Math.ceil((x1-x0)*S);o.height=Math.ceil((y1-y0)*S);const oc=o.getContext('2d');if(!oc){FLOOR_DIRECT=true;return null}oc.setTransform(S,0,0,S,-x0*S,-y0*S);
   const m=ctx;ctx=oc;FLOORCACHE=true;try{for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const c=G[j][i];if(c!=='E')drawFloor(i,j,c)}}finally{ctx=m;FLOORCACHE=false}
   e=FCH[k]={o,S,x0,y0,w:o.width/S,h:o.height/S,u:++FCH_TICK};
-  {const ks=Object.keys(FCH).sort((a,b)=>FCH[a].u-FCH[b].u);let tot=0;for(const kk of ks)tot+=FCH[kk].o.width*FCH[kk].o.height;for(const kk of ks){if(tot<=20e6||kk===k)continue;tot-=FCH[kk].o.width*FCH[kk].o.height;FCH[kk].o.width=FCH[kk].o.height=0;delete FCH[kk]}}
+  {const ks=Object.keys(FCH).sort((a,b)=>FCH[a].u-FCH[b].u);let tot=0;for(const kk of ks)tot+=FCH[kk].o.width*FCH[kk].o.height;for(const kk of ks){if(tot<=16e6||kk===k)continue;tot-=FCH[kk].o.width*FCH[kk].o.height;FCH[kk].o.width=FCH[kk].o.height=0;delete FCH[kk]}}
   return e}
 function blit1(o,x,y,w,h,S){const m=ctx.getTransform();if(Math.abs(m.b)<1e-6&&Math.abs(m.c)<1e-6&&Math.abs(m.a-S)<1e-3&&Math.abs(m.d-S)<1e-3){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(o,Math.round(m.a*x+m.e),Math.round(m.d*y+m.f));ctx.restore()}else ctx.drawImage(o,x,y,w,h)}
 function drawFloorAll(cx,cy,hw,hh,vis){const S=DPR*ZOOM;
@@ -3311,8 +3317,8 @@ I18NOBS.observe(document.body,{childList:true,subtree:true,characterData:true});
   $('#btnLang').onclick=()=>{$('#sTitle').classList.remove('show');$('#sLang').classList.add('show')};
   let saved=null;try{saved=localStorage.getItem('dday_lang')}catch(e){}if(saved&&!LNS.some(x=>x[0]===saved))saved=null;
   setLang(saved||'ko')})();
-if(/[?&]debug/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;background:rgba(0,0,0,.75);color:#0f0;font:12px monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(d);
-  let fc=0,ft=performance.now(),fps=0;(function dbg(t){fc++;if(t-ft>1000){fps=fc;fc=0;ft=t}const vv=window.visualViewport;d.textContent=`ver 1123-1100\ndpr ${devicePixelRatio} → ${DPR.toFixed(2)}\ncanvas ${cv.width}x${cv.height}\ncss ${VW}x${VH} / ${cv.getBoundingClientRect().width.toFixed(0)}x${cv.getBoundingClientRect().height.toFixed(0)}\nvv ${vv?vv.width.toFixed(0)+'x'+vv.height.toFixed(0)+' s'+vv.scale.toFixed(2):'-'}\nzoom ${ZOOM.toFixed(2)} fps ${fps}\n${navigator.userAgent.slice(0,60)}`;requestAnimationFrame(dbg)})(ft)}
+if(/[?&]debug/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:9999;background:rgba(0,0,0,.75);color:#0f0;font:11px monospace;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre-wrap;max-width:96vw;word-break:break-all';document.body.appendChild(d);
+  let fc=0,ft=performance.now(),fps=0;(function dbg(t){fc++;if(t-ft>1000){fps=fc;fc=0;ft=t}const vv=window.visualViewport;d.textContent=`ver 1207-1135\ndpr ${devicePixelRatio} → ${DPR.toFixed(3)} (want ${wantDpr().toFixed(2)}) ro ${RO_DP?RO_DP.w+'x'+RO_DP.h:'-'}\ncanvas ${cv.width}x${cv.height}\ncss ${VW}x${VH} / ${cv.getBoundingClientRect().width.toFixed(0)}x${cv.getBoundingClientRect().height.toFixed(0)}\nscreen ${screen.width}x${screen.height} coarse ${matchMedia('(pointer:coarse)').matches?1:0}\nvv ${vv?vv.width.toFixed(0)+'x'+vv.height.toFixed(0)+' s'+vv.scale.toFixed(2):'-'}\nzoom ${ZOOM.toFixed(2)} fps ${fps}\nfloor ${FLOOR_DIRECT?'DIRECT':'cache'} ${Object.keys(FCH).length}ch ${(Object.values(FCH).reduce((a,e)=>a+e.o.width*e.o.height,0)/1e6).toFixed(1)}Mpx\nui x${hdK(true).toFixed(2)} pf ${$('#pf').width}\nfonts ${document.fonts?document.fonts.status:'-'} jua ${document.fonts&&document.fonts.check('16px Jua')?1:0}\n${navigator.userAgent.slice(0,90)}`;requestAnimationFrame(dbg)})(ft)}
 requestAnimationFrame(frame);
 </script>
 </body>
