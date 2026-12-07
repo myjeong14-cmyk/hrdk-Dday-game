@@ -4,8 +4,9 @@ https://myjeong14-cmyk.github.io/hrdk-Dday-game
 
 
 
-<img width="1254" height="1254" alt="시험장 타이쿤 D-DAY 러시" src="https://github.com/user-attachments/assets/af8f1e54-1221-4273-a214-ea7e35da6be2" />
-<img width="947" height="810" alt="dday1" src="https://github.com/user-attachments/assets/038354ce-d7f7-471f-90aa-d67894b52d90" />
-<img width="1091" height="906" alt="dday2" src="https://github.com/user-attachments/assets/793eeb63-8973-4ef8-b278-a77d51815626" />
-<img width="1094" height="908" alt="dday3" src="https://github.com/user-attachments/assets/4e417d81-0dd9-4e2f-8ee4-43816ee371f0" />
-<img width="941" height="803" alt="dday4" src="https://github.com/user-attachments/assets/0ea05f1b-ed25-4fc8-bb02-a2869f158464" />
+<img width="1080" height="1350" alt="1" src="https://github.com/user-attachments/assets/3f1a1c4d-75f0-40bb-86a9-7e31ff98e422" />
+<img width="1080" height="1350" alt="2" src="https://github.com/user-attachments/assets/a540330a-0efc-448d-9a32-922a1227c403" />
+<img width="1080" height="1350" alt="3" src="https://github.com/user-attachments/assets/4cad8e19-649e-4caa-81a4-c8dc9d6eca8e" />
+<img width="1080" height="1350" alt="4" src="https://github.com/user-attachments/assets/fd0ec19b-d59d-4185-89b3-2c23578a56d0" />
+<img width="1080" height="1350" alt="5" src="https://github.com/user-attachments/assets/3d6a3482-a380-4e19-954c-89b0799f1c40" />
+<img width="1080" height="1350" alt="6" src="https://github.com/user-attachments/assets/183e2dd7-de81-47d3-8208-187fabcd2bd0" />
