@@ -400,7 +400,8 @@ body.pc .m-only{display:none!important}body:not(.pc) .pc-only{display:none!impor
   .mgx .ch-box{gap:6px 12px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mgx .ch-h{font-size:15px;padding:4px 12px 5px}.mgx .ch-st{font-size:12px!important;padding:4px 10px}
   .mgx .ch-box>.dg-warn{font-size:12px!important;padding:4px 10px!important}.mgx .ch-box>.ch-msg{font-size:12px;padding:4px 8px}
-  .mg-card{padding:12px}.ov-msg{font-size:14px;margin-top:8px}.ov-warn{font-size:13px}
+  .mg-card{padding:12px;width:min(820px,100%);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:14px;align-items:center;text-align:center}.mg-card>.ov-warn{grid-column:1;grid-row:1/span 5;align-self:center}.mg-card>.ov-warn[style*="none"]{display:none!important}.mg-card>:not(.ov-warn){grid-column:2}.mg-card:not(:has(.ov-warn[style*="block"])){grid-template-columns:1fr;width:min(520px,100%)}
+  .ov-msg{font-size:14px;margin-top:0}.ov-warn{font-size:13px}
   .mgx .ch-go{font-size:19px!important;padding:10px!important;margin-top:10px!important}
 }
 @media (min-width:900px) and (min-height:620px) and (hover:hover){
@@ -1630,6 +1631,14 @@ function spotRoom(g,diff,found){g.clearRect(0,0,300,180);
     g.save();g.translate(120,124);g.rotate(-.3);g.fillStyle='#1b1b1b';g.beginPath();g.roundRect?g.roundRect(-6,-4,12,18,2):g.rect(-6,-4,12,18);g.fill();g.fillStyle='#3d7be0';g.fillRect(-4.5,-2,9,13);g.restore();
     g.fillStyle='#ffe873';g.fillRect(55,94,14,12);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(57,97,10,1);g.fillRect(57,100,8,1);g.fillRect(57,103,9,1)}
   if(found)for(const d of SPOT_D)if(found.has(d.k)){g.strokeStyle='#e8513d';g.lineWidth=3;g.beginPath();g.arc(d.x,d.y,15,0,6.3);g.stroke()}}
+// 손가락으로 끌어서 스크롤 (브라우저마다 다른 터치 스크롤 제한과 상관없이 항상 동작)
+function dragScroll(sc){if(sc._ds)return;sc._ds=1;sc.style.touchAction='none';let id=null,y0=0,s0=0,ly=0,lt=0,v=0,moved=false,raf=0;
+  const glide=()=>{v*=.94;if(Math.abs(v)<.02)return;sc.scrollTop-=v*16;raf=requestAnimationFrame(glide)};
+  sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;cancelAnimationFrame(raf);id=e.pointerId;y0=ly=e.clientY;s0=sc.scrollTop;lt=performance.now();v=0;moved=false},{passive:true});
+  sc.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(!moved&&Math.abs(dy)>6){moved=true;try{sc.setPointerCapture(id)}catch(_){}}if(!moved)return;sc.scrollTop=s0-dy;const now=performance.now(),dt=Math.max(1,now-lt);v=v*.6+((e.clientY-ly)/dt)*.4;ly=e.clientY;lt=now},{passive:true});
+  const up=e=>{if(e.pointerId!==id)return;id=null;if(moved){raf=requestAnimationFrame(glide);sc._dragT=performance.now()}};
+  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+  sc.addEventListener('click',e=>{if(sc._dragT&&performance.now()-sc._dragT<250){e.preventDefault();e.stopPropagation()}},true)}
 // ===== 미니게임 공통 화면 구성 (게임 화면 + 양손 조작 패드)
 function mgx(el,o={}){if(el._mgx)return;el._mgx=1;el.classList.add('mgx');const box=el.querySelector('.ch-box'),q=c=>box.querySelector(c);
   const head=document.createElement('div');head.className='mg-head';head.appendChild(q('.ch-h'));head.appendChild(q('.ch-st'));box.insertBefore(head,box.firstChild);
@@ -1653,6 +1662,7 @@ function mgx(el,o={}){if(el._mgx)return;el._mgx=1;el.classList.add('mgx');const 
     const a=size(cs[0],(r.width-gap)/2,r.height),b=size(cs[0],r.width,(r.height-gap)/2),row=a[0]*a[1]>=b[0]*b[1],[w,h]=row?a:b;stage.classList.toggle('col',!row);
     for(const c of cs){c.style.width=w+'px';c.style.height=h+'px'}};
   try{new ResizeObserver(fit).observe(stage)}catch(e){addEventListener('resize',fit)}
+  dragScroll(card);const mg=box.querySelector('.mm-grid');if(mg)dragScroll(mg);
   el._mgfit=fit;el._mgsync=sync;sync();
 }
 function spotGame(){
