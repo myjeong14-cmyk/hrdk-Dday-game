@@ -365,8 +365,9 @@ body.pc .m-only{display:none!important}body:not(.pc) .pc-only{display:none!impor
 .mgx .ch-box>.ch-msg:empty{display:none}
 .mg-ov{grid-row:2/-1;grid-column:1/-1;position:relative;z-index:5;display:none;align-items:center;justify-content:center;min-height:0;background:rgba(5,9,24,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:18px;padding:6px}
 .mgx.idle .mg-ov{display:flex}
-.mg-card{width:min(540px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:linear-gradient(180deg,rgba(44,66,126,.97),rgba(20,30,64,.97));border:2px solid rgba(255,255,255,.2);border-radius:22px;padding:16px 16px 14px;box-shadow:0 22px 50px rgba(0,0,0,.6);animation:mgPop .25s ease-out}
+.mg-card{width:min(540px,100%);max-height:100%;overflow:hidden;display:flex;flex-direction:column;touch-action:none;background:linear-gradient(180deg,rgba(44,66,126,.97),rgba(20,30,64,.97));border:2px solid rgba(255,255,255,.2);border-radius:22px;padding:16px 16px 14px;box-shadow:0 22px 50px rgba(0,0,0,.6);animation:mgPop .25s ease-out}
 @keyframes mgPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.mg-body{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.mg-foot{flex:none}.mgx.idle .mg-ov,.mgx.idle .mg-ov *{touch-action:none}
 .ov-warn{text-align:left;font-size:14px;line-height:1.55;color:#ffeab0;background:rgba(255,210,61,.1);border-left:5px solid #ffd23d;border-radius:12px;padding:10px 12px}
 .ov-warn b{color:#fff}
 .mgx .ov-warn .dg-real{display:block;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(214,69,52,.22)!important;border:0!important;border-left:4px solid #ff6b5b!important;color:#ffd0c8!important;font-size:14px;white-space:pre-line}
@@ -393,6 +394,11 @@ body.pc .m-only{display:none!important}body:not(.pc) .pc-only{display:none!impor
   .mgx .ch-box{grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head head" "padl warn padr" "padl stage padr" "padl msg padr"}
   .mg-pad{flex-direction:column}.mg-pad.row{flex-direction:row}
   .mg-pad.r .pk-f{order:-1}
+  .mgx.pads .ch-box{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"tl stage tr" "warn stage msg" "padl stage padr";align-items:start}
+  .mgx.pads .mg-head{display:contents}.mgx.pads .ch-h{grid-area:tl;justify-self:start;max-width:100%}.mgx.pads .ch-st{grid-area:tr;justify-self:end;max-width:100%;white-space:normal}
+  .mgx.pads .ch-box>.dg-warn{align-self:start}.mgx.pads .ch-box>.ch-msg{grid-area:msg;align-self:start}
+  .mgx.pads .mg-stage{align-self:stretch;min-height:0;height:100%}.mgx.pads .mg-stage canvas{position:absolute;inset:0;margin:auto!important}
+  .mgx.pads .mg-pad{align-self:end;justify-self:center;margin-bottom:6px}.mgx.pads .mg-ov{grid-row:1/-1}
   .mgx .mm-grid{grid-template-columns:repeat(6,1fr)!important;width:min(100%,calc((100dvh - 130px)*2.25))}
   .mgx .mm-grid.mm-big{grid-template-columns:repeat(8,1fr)!important;width:min(100%,calc((100dvh - 130px)*2))}
 }
@@ -400,7 +406,7 @@ body.pc .m-only{display:none!important}body:not(.pc) .pc-only{display:none!impor
   .mgx .ch-box{gap:6px 12px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mgx .ch-h{font-size:15px;padding:4px 12px 5px}.mgx .ch-st{font-size:12px!important;padding:4px 10px}
   .mgx .ch-box>.dg-warn{font-size:12px!important;padding:4px 10px!important}.mgx .ch-box>.ch-msg{font-size:12px;padding:4px 8px}
-  .mg-card{padding:12px;width:min(820px,100%);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:14px;align-items:center;text-align:center}.mg-card>.ov-warn{grid-column:1;grid-row:1/span 5;align-self:center}.mg-card>.ov-warn[style*="none"]{display:none!important}.mg-card>:not(.ov-warn){grid-column:2}.mg-card:not(:has(.ov-warn[style*="block"])){grid-template-columns:1fr;width:min(520px,100%)}
+  .mg-card{padding:12px;width:min(820px,100%);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:14px;align-items:center}.mg-card>.mg-body{max-height:calc(100dvh - 110px);align-self:center}.mg-card.nowarn{grid-template-columns:1fr;width:min(520px,100%)}.mg-card.nowarn>.mg-body{display:none}
   .ov-msg{font-size:14px;margin-top:0}.ov-warn{font-size:13px}
   .mgx .ch-go{font-size:19px!important;padding:10px!important;margin-top:10px!important}
 }
@@ -1632,28 +1638,28 @@ function spotRoom(g,diff,found){g.clearRect(0,0,300,180);
     g.fillStyle='#ffe873';g.fillRect(55,94,14,12);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(57,97,10,1);g.fillRect(57,100,8,1);g.fillRect(57,103,9,1)}
   if(found)for(const d of SPOT_D)if(found.has(d.k)){g.strokeStyle='#e8513d';g.lineWidth=3;g.beginPath();g.arc(d.x,d.y,15,0,6.3);g.stroke()}}
 // 손가락으로 끌어서 스크롤 (브라우저마다 다른 터치 스크롤 제한과 상관없이 항상 동작)
-function dragScroll(sc){if(sc._ds)return;sc._ds=1;sc.style.touchAction='none';let id=null,y0=0,s0=0,ly=0,lt=0,v=0,moved=false,raf=0;
+function dragScroll(sc,area,cond){area=area||sc;if(sc._ds)return;sc._ds=1;sc.style.touchAction='none';if(area!==sc)area.addEventListener('touchmove',e=>{if(cond&&!cond())return;if(e.cancelable)e.preventDefault()},{passive:false});let id=null,y0=0,s0=0,ly=0,lt=0,v=0,moved=false,raf=0;
   const glide=()=>{v*=.94;if(Math.abs(v)<.02)return;sc.scrollTop-=v*16;raf=requestAnimationFrame(glide)};
-  sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;cancelAnimationFrame(raf);id=e.pointerId;y0=ly=e.clientY;s0=sc.scrollTop;lt=performance.now();v=0;moved=false},{passive:true});
-  sc.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(!moved&&Math.abs(dy)>6){moved=true;try{sc.setPointerCapture(id)}catch(_){}}if(!moved)return;sc.scrollTop=s0-dy;const now=performance.now(),dt=Math.max(1,now-lt);v=v*.6+((e.clientY-ly)/dt)*.4;ly=e.clientY;lt=now},{passive:true});
+  area.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||(cond&&!cond()))return;cancelAnimationFrame(raf);id=e.pointerId;y0=ly=e.clientY;s0=sc.scrollTop;lt=performance.now();v=0;moved=false},{passive:true});
+  area.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(!moved&&Math.abs(dy)>6){moved=true;try{area.setPointerCapture(id)}catch(_){}}if(!moved)return;sc.scrollTop=s0-dy;const now=performance.now(),dt=Math.max(1,now-lt);v=v*.6+((e.clientY-ly)/dt)*.4;ly=e.clientY;lt=now},{passive:true});
   const up=e=>{if(e.pointerId!==id)return;id=null;if(moved){raf=requestAnimationFrame(glide);sc._dragT=performance.now()}};
-  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
-  sc.addEventListener('click',e=>{if(sc._dragT&&performance.now()-sc._dragT<250){e.preventDefault();e.stopPropagation()}},true)}
+  area.addEventListener('pointerup',up);area.addEventListener('pointercancel',up);
+  area.addEventListener('click',e=>{if(sc._dragT&&performance.now()-sc._dragT<250){e.preventDefault();e.stopPropagation()}},true)}
 // ===== 미니게임 공통 화면 구성 (게임 화면 + 양손 조작 패드)
-function mgx(el,o={}){if(el._mgx)return;el._mgx=1;el.classList.add('mgx');const box=el.querySelector('.ch-box'),q=c=>box.querySelector(c);
+function mgx(el,o={}){if(el._mgx)return;el._mgx=1;el.classList.add('mgx');if(o.left)el.classList.add('pads');const box=el.querySelector('.ch-box'),q=c=>box.querySelector(c);
   const head=document.createElement('div');head.className='mg-head';head.appendChild(q('.ch-h'));head.appendChild(q('.ch-st'));box.insertBefore(head,box.firstChild);
   const stage=document.createElement('div');stage.className='mg-stage';
   if(o.spot){for(const [lab,cv] of [['.sp-lab:not(.sp-lab2)','.sp-a'],['.sp-lab2','.sp-b']]){const w=document.createElement('div');w.className='sp-pic';w.appendChild(q(lab));w.appendChild(q(cv));stage.appendChild(w)}}
   else{const c=q('canvas')||q('.mm-grid');if(c)stage.appendChild(c)}
   const warn=q('.dg-warn'),msg=q('.ch-msg');box.insertBefore(stage,msg);
   const ov=document.createElement('div');ov.className='mg-ov';const card=document.createElement('div');card.className='mg-card';ov.appendChild(card);
-  const ow=document.createElement('div');ow.className='ov-warn';const om=document.createElement('div');om.className='ov-msg';card.appendChild(ow);card.appendChild(om);
-  for(const c of ['.mm-more','.ch-go','.pk-x']){const b=q(c);if(b)card.appendChild(b)}box.appendChild(ov);
+  const ow=document.createElement('div');ow.className='ov-warn';const om=document.createElement('div');om.className='ov-msg';const body=document.createElement('div');body.className='mg-body';const foot=document.createElement('div');foot.className='mg-foot';body.appendChild(ow);foot.appendChild(om);card.appendChild(body);card.appendChild(foot);
+  for(const c of ['.mm-more','.ch-go','.pk-x']){const b=q(c);if(b)foot.appendChild(b)}box.appendChild(ov);
   const btns=q('.ch-btns');if(btns){const pl=document.createElement('div'),pr=document.createElement('div');pl.className='mg-pad l'+(o.lrow?' row':'');pr.className='mg-pad r'+(o.rrow?' row':'');
     for(const c of (o.left||[]))pl.appendChild(q(c));for(const c of (o.right||[]))pr.appendChild(q(c));btns.appendChild(pl);btns.appendChild(pr)}
-  const go=card.querySelector('.ch-go');if(o.quit&&go)go.classList.add('mg-quit');
+  const go=foot.querySelector('.ch-go');if(o.quit&&go)go.classList.add('mg-quit');
   const sync=()=>{ow.innerHTML=warn?warn.innerHTML:'';ow.style.display=(warn&&warn.innerHTML.trim()&&warn.style.display!=='none')?'block':'none';om.textContent=msg?msg.textContent:'';
-    const idle=o.quit?el.classList.contains('mg-done'):(!!go&&getComputedStyle(go).display!=='none');el.classList.toggle('idle',idle);if(o.quit&&go){const want=idle?card:head;if(go.parentNode!==want)want.appendChild(go)}el.classList.toggle('ctl-off',!!btns&&btns.style.display==='none')};
+    const idle=o.quit?el.classList.contains('mg-done'):(!!go&&getComputedStyle(go).display!=='none');el.classList.toggle('idle',idle);card.classList.toggle('nowarn',ow.style.display==='none');if(idle&&!el._wasIdle){body.scrollTop=0}el._wasIdle=idle;if(o.quit&&go){const want=idle?foot:head;if(go.parentNode!==want)want.appendChild(go)}el.classList.toggle('ctl-off',!!btns&&btns.style.display==='none')};
   const mo=new MutationObserver(sync);mo.observe(el,{attributes:true,attributeFilter:['class']});for(const n of [warn,msg,go,btns])if(n)mo.observe(n,{attributes:true,attributeFilter:['style'],childList:true,subtree:true,characterData:true});
   const fit=()=>{const r=stage.getBoundingClientRect();if(r.width<10||r.height<10)return;const cs=[...stage.querySelectorAll('canvas')];if(!cs.length)return;
     const rt=c=>(c._lw||c.width)/(c._lh||c.height),cap=c=>(c._lw||c.width)*2.4,gap=10;
@@ -1662,7 +1668,7 @@ function mgx(el,o={}){if(el._mgx)return;el._mgx=1;el.classList.add('mgx');const 
     const a=size(cs[0],(r.width-gap)/2,r.height),b=size(cs[0],r.width,(r.height-gap)/2),row=a[0]*a[1]>=b[0]*b[1],[w,h]=row?a:b;stage.classList.toggle('col',!row);
     for(const c of cs){c.style.width=w+'px';c.style.height=h+'px'}};
   try{new ResizeObserver(fit).observe(stage)}catch(e){addEventListener('resize',fit)}
-  dragScroll(card);const mg=box.querySelector('.mm-grid');if(mg)dragScroll(mg);
+  dragScroll(body,el,()=>el.classList.contains('idle'));const mg=box.querySelector('.mm-grid');if(mg)dragScroll(mg);
   el._mgfit=fit;el._mgsync=sync;sync();
 }
 function spotGame(){
@@ -3173,6 +3179,7 @@ function parkGame(){
   q('.pk-x').onclick=close;
   window.__PK={fail,done,start};intro();stat();draw();
 }
+try{for(const b of document.querySelectorAll('#sArm .wr-box,#sEnd #endBox,#sEnd .box'))dragScroll(b)}catch(e){}
 window.QApark=m=>{if(!PARK)return;const K=window.__PK;if(m==='start'){K.start();return}if(m==='fail'){PARK.st='play';K.fail();return}if(m==='done'){PARK.st='play';PARK.hits=0;K.done();return}if(m==='close'){$('#sPark .pk-x').click()}};
 addEventListener('keydown',e=>{if(!PARK||PARK.st!=='play')return;const c=e.code;let hit=1;if(c==='ArrowLeft'||c==='KeyA')PARK.str=-1;else if(c==='ArrowRight'||c==='KeyD')PARK.str=1;else if(c==='ArrowUp'||c==='KeyW')PARK.thr=1;else if(c==='ArrowDown'||c==='KeyS')PARK.thr=-1;else hit=0;if(hit){e.preventDefault();e.stopPropagation()}},true);
 addEventListener('keyup',e=>{if(!PARK)return;const c=e.code;if((c==='ArrowLeft'||c==='KeyA')&&PARK.str<0)PARK.str=0;if((c==='ArrowRight'||c==='KeyD')&&PARK.str>0)PARK.str=0;if((c==='ArrowUp'||c==='KeyW')&&PARK.thr>0)PARK.thr=0;if((c==='ArrowDown'||c==='KeyS')&&PARK.thr<0)PARK.thr=0},true);
